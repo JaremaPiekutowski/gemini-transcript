@@ -1,37 +1,37 @@
-# Gemini Transcript - Narzędzia do transkrypcji i analizy audio/wideo
+# Gemini Transcript - Audio/Video Transcription and Analysis Tools
 
-Zestaw narzędzi do transkrypcji plików audio/wideo oraz generowania notatek z wykorzystaniem Google Gemini API.
+A set of tools for transcribing audio/video files and generating meeting notes using Google Gemini API.
 
-## 📋 Spis treści
+## 📋 Table of Contents
 
-- [Instalacja](#instalacja)
-- [Konfiguracja](#konfiguracja)
-- [Narzędzia](#narzędzia)
-  - [transcribe.py](#transcribepy---transkrypcja-audiowideo)
-  - [youtube_analyzer.py](#youtube_analyzerpy---analiza-wideo-youtube)
-  - [convert_audio.py](#convert_audiopy---konwersja-formatów-audio)
-  - [make_notes.py](#make_notespy---generowanie-notatek)
-- [Struktura projektu](#struktura-projektu)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Tools](#tools)
+  - [transcribe.py](#transcribepy---audiovideo-transcription)
+  - [youtube_analyzer.py](#youtube_analyzerpy---youtube-video-analysis)
+  - [convert_audio.py](#convert_audiopy---audio-format-conversion)
+  - [make_notes.py](#make_notespy---note-generation)
+- [Project Structure](#project-structure)
 
-## 🔧 Instalacja
+## 🔧 Installation
 
-### Wymagania
+### Requirements
 
 - Python 3.13+
-- ffmpeg (dla chunkingu i konwersji audio)
-- Klucz API Google Gemini
+- ffmpeg (for chunking and audio conversion)
+- Google Gemini API key
 
-### Instalacja zależności
+### Installing Dependencies
 
 ```bash
-# Używając uv (zalecane)
+# Using uv (recommended)
 uv sync
 
-# Lub używając pip
+# Or using pip
 pip install -r requirements.txt
 ```
 
-### Instalacja ffmpeg
+### Installing ffmpeg
 
 ```bash
 # Ubuntu/Debian
@@ -41,47 +41,47 @@ sudo apt-get install ffmpeg
 brew install ffmpeg
 
 # Windows
-# Pobierz z https://ffmpeg.org/
+# Download from https://ffmpeg.org/
 ```
 
-### Konfiguracja API Key
+### API Key Configuration
 
-Utwórz plik `.env` w głównym katalogu projektu:
+Create a `.env` file in the project root directory:
 
 ```bash
-GEMINI_API_KEY=twoj_klucz_api_tutaj
+GEMINI_API_KEY=your_api_key_here
 ```
 
-## ⚙️ Konfiguracja
+## ⚙️ Configuration
 
-Każdy skrypt ma własny plik konfiguracyjny:
+Each script has its own configuration file:
 
-- `config.py` - konfiguracja dla `transcribe.py`
-- `config_youtube_analyzer.py` - konfiguracja dla `youtube_analyzer.py`
-- `config_convert_audio.py` - konfiguracja dla `convert_audio.py`
-- `config_make_notes.py` - konfiguracja dla `make_notes.py`
+- `config.py` - configuration for `transcribe.py`
+- `config_youtube_analyzer.py` - configuration for `youtube_analyzer.py`
+- `config_convert_audio.py` - configuration for `convert_audio.py`
+- `config_make_notes.py` - configuration for `make_notes.py`
 
-Edytuj odpowiedni plik konfiguracyjny przed uruchomieniem skryptu.
+Edit the appropriate configuration file before running the script.
 
-## 🛠️ Narzędzia
+## 🛠️ Tools
 
-### transcribe.py - Transkrypcja audio/wideo
+### transcribe.py - Audio/Video Transcription
 
-Główne narzędzie do transkrypcji plików audio i wideo z obsługą:
+Main tool for transcribing audio and video files with support for:
 
-- Transkrypcji pojedynczych plików
-- Transkrypcji wielu plików z folderu
-- Transkrypcji wideo YouTube
-- Chunkingu długich nagrań
-- Identyfikacji mówców
-- Timestampów
+- Single file transcription
+- Batch folder transcription
+- YouTube video transcription
+- Long recording chunking
+- Speaker identification
+- Timestamps
 
-#### Tryby pracy
+#### Operation Modes
 
-**1. Transkrypcja pojedynczego pliku** (`MODE = "file"`)
+**1. Single file transcription** (`MODE = "file"`)
 
 ```python
-# W config_transcribe.py:
+# In config.py:
 MODE = "file"
 INPUT_FILE = "input/video/webscout_helion.mp4"
 OUTPUT_FILE = "output/webscout_helion.txt"
@@ -91,10 +91,10 @@ OUTPUT_FILE = "output/webscout_helion.txt"
 python transcribe.py
 ```
 
-**2. Transkrypcja wielu plików** (`MODE = "folder"`)
+**2. Multiple files transcription** (`MODE = "folder"`)
 
 ```python
-# W config_transcribe.py:
+# In config.py:
 MODE = "folder"
 INPUT_FOLDER = "input/dss25"
 OUTPUT_FOLDER = "output/dss25"
@@ -104,10 +104,10 @@ OUTPUT_FOLDER = "output/dss25"
 python transcribe.py
 ```
 
-**3. Transkrypcja YouTube** (`MODE = "youtube"`)
+**3. YouTube transcription** (`MODE = "youtube"`)
 
 ```python
-# W config_transcribe.py:
+# In config.py:
 MODE = "youtube"
 YOUTUBE_LINK = "https://youtu.be/xTCd8D8mQsk"
 YOUTUBE_TITLE = "Paul Kingsnorth - The Spiritual Cost of the Digital Age"
@@ -117,25 +117,25 @@ YOUTUBE_TITLE = "Paul Kingsnorth - The Spiritual Cost of the Digital Age"
 python transcribe.py
 ```
 
-#### Opcje konfiguracji
+#### Configuration Options
 
-- `PROMPT_TYPE`: `"plain"` lub `"timestamps"` - typ transkrypcji
-- `SPEAKERS`: Lista mówców (lub `None` dla automatycznej identyfikacji)
-- `USE_CHUNKING`: `True`/`False` - czy dzielić długie nagrania na chunki
-- `CHUNK_DURATION_MINUTES`: Długość chunka w minutach (domyślnie 8)
+- `PROMPT_TYPE`: `"plain"` or `"timestamps"` - transcription type
+- `SPEAKERS`: List of speakers (or `None` for automatic identification)
+- `USE_CHUNKING`: `True`/`False` - whether to split long recordings into chunks
+- `CHUNK_DURATION_MINUTES`: Chunk duration in minutes (default: 8)
 
-#### Przykłady
+#### Examples
 
-**Transkrypcja z timestampami i identyfikacją mówców:**
+**Transcription with timestamps and speaker identification:**
 
 ```python
 PROMPT_TYPE = "timestamps"
-SPEAKERS = ["Jan Kowalski", "Anna Nowak"]
+SPEAKERS = ["John Doe", "Jane Smith"]
 USE_CHUNKING = True
 CHUNK_DURATION_MINUTES = 30
 ```
 
-**Transkrypcja prostego tekstu bez chunkingu:**
+**Plain text transcription without chunking:**
 
 ```python
 PROMPT_TYPE = "plain"
@@ -145,135 +145,135 @@ USE_CHUNKING = False
 
 ---
 
-### youtube_analyzer.py - Analiza wideo YouTube
+### youtube_analyzer.py - YouTube Video Analysis
 
-Analizuje wideo YouTube bezpośrednio z URL, generując opis treści z timestampami.
+Analyzes YouTube videos directly from URL, generating content descriptions with timestamps.
 
-#### Konfiguracja
+#### Configuration
 
 ```python
-# W config_youtube_analyzer.py:
+# In config_youtube_analyzer.py:
 YOUTUBE_URL = "https://youtu.be/2w82OpqH73w"
 OUTPUT_FILE = "output/youtube_analysis.txt"
 MODEL_NAME = "gemini-2.0-flash"
 ```
 
-#### Użycie
+#### Usage
 
 ```bash
 python youtube_analyzer.py
 ```
 
-Skrypt:
+The script:
 
-1. Analizuje wideo YouTube
-2. Generuje opis z timestampami co 30 sekund
-3. Tworzy krótkie podsumowanie
-4. Zapisuje wyniki do pliku
+1. Analyzes the YouTube video
+2. Generates description with timestamps every 30 seconds
+3. Creates a brief summary
+4. Saves results to file
 
-#### Funkcje
+#### Features
 
-- Automatyczne wykrywanie czy wideo ma dźwięk
-- Opis zarówno treści wizualnej jak i audio
-- Timestamps co 30 sekund
-- Generowanie podsumowania
+- Automatic detection of whether video has audio
+- Description of both visual content and audio
+- Timestamps every 30 seconds
+- Summary generation
 
 ---
 
-### convert_audio.py - Konwersja formatów audio
+### convert_audio.py - Audio Format Conversion
 
-Konwertuje pliki audio między formatami:
+Converts audio files between formats:
 
-- MP4 → MP3 (ekstrakcja audio z wideo)
+- MP4 → MP3 (audio extraction from video)
 - AAC → MP3
 
-#### Konfiguracja
+#### Configuration
 
 ```python
-# W config_convert_audio.py:
-INPUT_PATH = "input/video"  # Plik lub folder
+# In config_convert_audio.py:
+INPUT_PATH = "input/video"  # File or folder
 OUTPUT_FOLDER = "input"
-CONVERSION_TYPE = "mp4_to_mp3"  # "mp4_to_mp3", "aac_to_mp3", lub "auto"
+CONVERSION_TYPE = "mp4_to_mp3"  # "mp4_to_mp3", "aac_to_mp3", or "auto"
 MP3_BITRATE = "192k"  # "192k", "256k", "320k"
 ```
 
-#### Tryby pracy
+#### Operation Modes
 
-**1. Konwersja MP4 → MP3**
+**1. MP4 → MP3 conversion**
 
 ```python
 CONVERSION_TYPE = "mp4_to_mp3"
-INPUT_PATH = "input/video"  # Folder z plikami MP4
+INPUT_PATH = "input/video"  # Folder with MP4 files
 ```
 
-**2. Konwersja AAC → MP3**
+**2. AAC → MP3 conversion**
 
 ```python
 CONVERSION_TYPE = "aac_to_mp3"
-INPUT_PATH = "input/aac"  # Folder z plikami AAC (rekurencyjnie)
+INPUT_PATH = "input/aac"  # Folder with AAC files (recursive)
 ```
 
-**3. Automatyczne wykrywanie**
+**3. Auto detection**
 
 ```python
 CONVERSION_TYPE = "auto"
-INPUT_PATH = "input"  # Automatycznie wykryje typ pliku
+INPUT_PATH = "input"  # Automatically detects file type
 ```
 
-#### Użycie
+#### Usage
 
 ```bash
 python convert_audio.py
 ```
 
-#### Funkcje
+#### Features
 
-- Batch processing - konwersja wielu plików naraz
-- Rekurencyjne przeszukiwanie folderów (dla AAC)
-- Zachowanie struktury folderów
-- Konfigurowalna jakość MP3 (bitrate)
+- Batch processing - convert multiple files at once
+- Recursive folder search (for AAC)
+- Preserves folder structure
+- Configurable MP3 quality (bitrate)
 
 ---
 
-### make_notes.py - Generowanie notatek
+### make_notes.py - Meeting Notes Generation
 
-Generuje strukturyzowane notatki ze spotkań na podstawie transkrypcji.
+Generates structured meeting notes from transcripts.
 
-#### Tryby pracy
+#### Operation Modes
 
-**1. Pojedyncza transkrypcja** (`MODE = "single"`)
+**1. Single transcript** (`MODE = "single"`)
 
 ```python
-# W config_make_notes.py:
+# In config_make_notes.py:
 MODE = "single"
 INPUT_FILE = "output/transcript.txt"
 OUTPUT_FILE = "output/notes/note.txt"
-DESCRIPTION = "Spotkanie zespołu w dniu 10.12.2025"
+DESCRIPTION = "Team meeting on 10.12.2025"
 ```
 
 ```bash
 python make_notes.py
 ```
 
-Generuje notatkę zawierającą:
+Generates notes containing:
 
-- Uczestników spotkania
-- Przebieg rozmowy
-- Najważniejsze wnioski
+- Meeting participants
+- Discussion flow
+- Key takeaways
 - Calls to action
 
 **2. Batch processing** (`MODE = "many"`)
 
 ```python
-# W config_make_notes.py:
+# In config_make_notes.py:
 MODE = "many"
 TRANSCRIPTS_FOLDER = "output/dss25"
 OUTPUT_FOLDER = "output/notes"
 TRANSCRIPT_METADATA = {
     "transcript1.txt": {
-        "author": "Jan Kowalski",
-        "title": "Tytuł prezentacji",
-        "description": "Opis z materiałów konferencyjnych"
+        "author": "John Doe",
+        "title": "Presentation Title",
+        "description": "Description from conference materials"
     },
     # ...
 }
@@ -283,42 +283,42 @@ TRANSCRIPT_METADATA = {
 python make_notes.py
 ```
 
-Generuje dokument Word (.docx) z raportami dla wszystkich transkrypcji.
+Generates a Word document (.docx) with reports for all transcripts.
 
-#### Funkcje
+#### Features
 
-- Automatyczna identyfikacja uczestników
-- Strukturyzowane notatki
-- Batch processing z metadanymi
-- Eksport do Word (.docx) dla wielu transkrypcji
+- Automatic participant identification
+- Structured notes
+- Batch processing with metadata
+- Word (.docx) export for multiple transcripts
 
 ---
 
-## 📁 Struktura projektu
+## 📁 Project Structure
 
 ```
 gemini-transcript/
-├── config.py                    # Konfiguracja transcribe.py
-├── config_youtube_analyzer.py   # Konfiguracja youtube_analyzer.py
-├── config_convert_audio.py      # Konfiguracja convert_audio.py
-├── config_make_notes.py         # Konfiguracja make_notes.py
-├── transcribe.py                # Główny skrypt transkrypcji
-├── youtube_analyzer.py          # Analiza wideo YouTube
-├── convert_audio.py             # Konwersja formatów audio
-├── make_notes.py                # Generowanie notatek
-├── .env                         # Klucz API (nie commituj!)
-├── input/                       # Pliki wejściowe
-│   ├── video/                   # Pliki wideo
-│   └── aac/                     # Pliki AAC
-├── output/                      # Pliki wyjściowe
-│   ├── chunks/                  # Chunki z długich nagrań
-│   └── notes/                   # Wygenerowane notatki
-└── README.md                    # Ta dokumentacja
+├── config.py                    # Configuration for transcribe.py
+├── config_youtube_analyzer.py   # Configuration for youtube_analyzer.py
+├── config_convert_audio.py      # Configuration for convert_audio.py
+├── config_make_notes.py         # Configuration for make_notes.py
+├── transcribe.py                # Main transcription script
+├── youtube_analyzer.py          # YouTube video analysis
+├── convert_audio.py             # Audio format conversion
+├── make_notes.py                # Note generation
+├── .env                         # API key (don't commit!)
+├── input/                       # Input files
+│   ├── video/                   # Video files
+│   └── aac/                     # AAC files
+├── output/                      # Output files
+│   ├── chunks/                  # Chunks from long recordings
+│   └── notes/                   # Generated notes
+└── README.md                    # This documentation
 ```
 
-## 💡 Przykłady użycia
+## 💡 Usage Examples
 
-### Przykład 1: Transkrypcja długiego nagrania z chunkingiem
+### Example 1: Long recording transcription with chunking
 
 ```python
 # config.py
@@ -334,7 +334,7 @@ CHUNK_DURATION_MINUTES = 30
 python transcribe.py
 ```
 
-### Przykład 2: Transkrypcja wielu plików z folderu
+### Example 2: Multiple files transcription from folder
 
 ```python
 # config.py
@@ -349,68 +349,67 @@ USE_CHUNKING = False
 python transcribe.py
 ```
 
-### Przykład 3: Pełny workflow - YouTube → Transkrypcja → Notatka
+### Example 3: Full workflow - YouTube → Transcription → Notes
 
 ```bash
-# 1. Transkrypcja YouTube
+# 1. YouTube transcription
 # config.py: MODE = "youtube"
 python transcribe.py
 
-# 2. Generowanie notatki
+# 2. Generate notes
 # config_make_notes.py: MODE = "single", INPUT_FILE = "output/youtube_transcript.txt"
 python make_notes.py
 ```
 
-### Przykład 4: Konwersja i transkrypcja
+### Example 4: Conversion and transcription
 
 ```bash
-# 1. Konwersja MP4 → MP3
+# 1. MP4 → MP3 conversion
 # config_convert_audio.py: CONVERSION_TYPE = "mp4_to_mp3"
 python convert_audio.py
 
-# 2. Transkrypcja skonwertowanych plików
+# 2. Transcribe converted files
 # config.py: MODE = "folder"
 python transcribe.py
 ```
 
 ## 🔍 Troubleshooting
 
-### Problem: KeyError 'format' przy chunkingu
+### Issue: KeyError 'format' during chunking
 
-**Rozwiązanie:** Upewnij się, że plik audio jest poprawny i ffprobe może go odczytać. Sprawdź czy plik istnieje i czy ffmpeg jest zainstalowany.
+**Solution:** Make sure the audio file is valid and ffprobe can read it. Check if the file exists and if ffmpeg is installed.
 
-### Problem: Błąd przy pobieraniu YouTube
+### Issue: Error downloading from YouTube
 
-**Rozwiązanie:** Upewnij się, że masz zainstalowany `pytubefix` i że link YouTube jest poprawny.
+**Solution:** Make sure you have `pytubefix` installed and the YouTube link is correct.
 
-### Problem: Błąd przy konwersji audio
+### Issue: Error during audio conversion
 
-**Rozwiązanie:** 
+**Solution:** 
 
-- Dla MP4: upewnij się, że masz zainstalowany `moviepy`
-- Dla AAC: upewnij się, że masz zainstalowany `pydub` i ffmpeg
+- For MP4: make sure you have `moviepy` installed
+- For AAC: make sure you have `pydub` and ffmpeg installed
 
-### Problem: Brak modułu config_*
+### Issue: Missing config_* module
 
-**Rozwiązanie:** Skrypty mają wbudowane domyślne wartości, ale zalecane jest utworzenie plików konfiguracyjnych dla lepszej kontroli.
+**Solution:** Scripts have built-in default values, but it's recommended to create configuration files for better control.
 
-## 📝 Uwagi
+## 📝 Notes
 
-- Wszystkie skrypty wymagają klucza API Gemini w pliku `.env`
-- Długie nagrania mogą wymagać chunkingu (domyślnie 8 minut)
-- Transkrypcja YouTube automatycznie pobiera audio do folderu `input/`
-- Pliki konfiguracyjne są opcjonalne - skrypty mają domyślne wartości
+- All scripts require Gemini API key in `.env` file
+- Long recordings may require chunking (default: 8 minutes)
+- YouTube transcription automatically downloads audio to `input/` folder
+- Configuration files are optional - scripts have default values
 
-## 📄 Licencja
+## 📄 License
 
-Ten projekt jest przeznaczony do użytku wewnętrznego.
+This project is intended for internal use.
 
-## 🤝 Wsparcie
+## 🤝 Support
 
-W razie problemów sprawdź:
+If you encounter issues, check:
 
-1. Czy wszystkie zależności są zainstalowane
-2. Czy plik `.env` zawiera poprawny klucz API
-3. Czy pliki konfiguracyjne są poprawnie ustawione
-4. Czy ffmpeg jest zainstalowany (dla chunkingu i konwersji)
-
+1. Whether all dependencies are installed
+2. Whether `.env` file contains correct API key
+3. Whether configuration files are set up correctly
+4. Whether ffmpeg is installed (for chunking and conversion)
