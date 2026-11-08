@@ -9,12 +9,18 @@ Usage:
     python make_notes.py
 """
 
+from __future__ import annotations
+
 import os
+from collections.abc import Callable
 from pathlib import Path
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 import docx
+
+from transcribe import effective_thinking_budget
 
 # Load environment variables
 load_dotenv()
@@ -43,7 +49,7 @@ except ImportError:
     TRANSCRIPTS_FOLDER = "output/dss25"
     OUTPUT_FOLDER = "output/notes"
     TRANSCRIPT_METADATA = {}
-    BATCH_MODEL = "gemini-2.5-flash-preview-05-20"
+    BATCH_MODEL = "gemini-2.5-pro"
 
 # System instruction for batch processing
 BATCH_SYSTEM_INSTRUCTION = (
@@ -62,34 +68,69 @@ BATCH_SYSTEM_INSTRUCTION = (
 )
 
 
-def generate_note_from_transcript(transcript_text: str, description: str = None) -> str:
+def generate_note_from_transcript(
+    transcript_text: str,
+    *,
+    additional_info: str | None = None,
+    client: genai.Client | None = None,
+    model: str | None = None,
+    max_output_tokens: int = 8192,
+    thinking_budget: int = -1,
+    temperature: float = 0.2,
+    cost_accumulator=None,
+    log: Callable[[str], None] | None = None,
+) -> str:
     """
     Generate a meeting note from a transcript.
-    
-    Args:
-        transcript_text (str): The transcript text
-        description (str): Optional description/context for the meeting
-        
-    Returns:
-        str: Generated note text
+
+    When used from ``main.py``, pass ``client``, ``model``, and ``cost_accumulator``
+    for cost tracking.
     """
+    def _log(message: str) -> None:
+        if log:
+            log(message)
+
+    load_dotenv()
+    gemini_client = client or genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    model_name = model or "gemini-2.5-pro"
+
+    context = additional_info if additional_info is not None else DESCRIPTION
     prompt = f"""
-Na bazie podanego tekstu wygeneruj notatkę.\n
-{f'{DESCRIPTION}\\n' if description else ''}
-Wskaż:\n
-1) uczestników spotkania/rozmowy (o ile możliwa jest ich identyfikacja)\n
-2) przebieg rozmowy\n
-3) najważniejsze wnioski\n
+Na bazie podanego tekstu wygeneruj notatkę.
+{context}
+
+Wskaż:
+1) uczestników spotkania/rozmowy (o ile możliwa jest ich identyfikacja)
+2) przebieg rozmowy
+3) najważniejsze wnioski
 4) najważniejsze calls to action dla wszystkich stron.
-Oto transkrypcja spotkania:\n
+Oto transkrypcja spotkania:
 {transcript_text}
 """
-    
-    response = client.models.generate_content(
-        model="gemini-2.5-pro",
-        contents=[prompt],
+
+    budget = effective_thinking_budget(model_name, thinking_budget)
+    note_config = types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_budget=budget),
+        max_output_tokens=max_output_tokens,
+        temperature=temperature,
     )
-    
+    _log(f"  [meeting_notes] model={model_name}")
+    _log(
+        "  [meeting_notes] → generate_content (blocking until the model responds; may take minutes)…"
+    )
+    response = gemini_client.models.generate_content(
+        model=model_name,
+        contents=[prompt],
+        config=note_config,
+    )
+    if cost_accumulator is not None:
+        cost_accumulator.add_from_response("meeting_notes", response)
+    if response.usage_metadata:
+        md = response.usage_metadata
+        _log(
+            f"  [meeting_notes] usage: prompt={md.prompt_token_count or 0} "
+            f"candidates={md.candidates_token_count or 0}"
+        )
     return response.text
 
 
@@ -134,7 +175,7 @@ def process_single_transcript():
         transcript = f.read()
     
     print("Generating note...")
-    note = generate_note_from_transcript(transcript, DESCRIPTION)
+    note = generate_note_from_transcript(transcript, additional_info=DESCRIPTION, client=client)
     
     # Save note
     os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)

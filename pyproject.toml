@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "google-genai>=1.63.0",
+    "google-genai>=2.0.0",
     "ipykernel>=7.2.0",
     "ipywidgets>=8.1.8",
     "jinja2>=3.1.6",
@@ -15,4 +15,5 @@ dependencies = [
     "pytubefix>=7.0.0",
     "pydub>=0.25.1",
     "python-docx>=1.1.0",
+    "audioop-lts>=0.2.2",
 ]

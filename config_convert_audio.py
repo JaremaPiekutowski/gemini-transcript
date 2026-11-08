@@ -1,7 +1,7 @@
 # Configuration file for Audio Converter
 
 # Input path - can be a file or folder
-INPUT_PATH = "input/video"  # For MP4 files, or folder with AAC files
+INPUT_PATH = "input/bartek_20290917.mp4"  # For MP4 files, or folder with AAC files
 
 # Output folder for converted files
 OUTPUT_FOLDER = "input"

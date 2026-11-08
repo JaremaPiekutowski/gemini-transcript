@@ -1,0 +1,2 @@
+Konwersja video na audio która idzie w main.py nieraz sie zawiesza, natomiast konwersja z convert_audio zawsze działa i jeszcze daje fajny pasek postępu.
+Zaimplementuj w pipeline main.py konwersję z convert_audio z tym paskiem. @\home\jarrec\.cursor\projects\home-jarrec-python-projects-linux-gemini-transcript\terminals\1.txt

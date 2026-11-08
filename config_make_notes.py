@@ -13,7 +13,7 @@ TRANSCRIPTS_FOLDER = "output/dss25"
 OUTPUT_FOLDER = "output/notes"
 
 # Model configuration for batch processing
-BATCH_MODEL = "gemini-2.5-flash-preview-05-20"
+BATCH_MODEL = "gemini-2.5-pro"
 
 # Transcript metadata for batch processing
 # Add entries for each transcript file you want to process
